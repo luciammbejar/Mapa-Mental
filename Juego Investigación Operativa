@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Investigación Operativa — Optimización sencilla</title>
+<style>
+  body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:linear-gradient(135deg,#f0fdf4,#e0f2fe);color:#111}
+  header{padding:22px;text-align:center;color:#fff;background:linear-gradient(90deg,#16a34a,#15803d);box-shadow:0 6px 16px rgba(0,0,0,.15)}
+  h1{margin:0;font-size:24px;letter-spacing:.3px}
+  main{max-width:700px;margin:24px auto;padding:0 18px}
+  .card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 8px 20px rgba(0,0,0,.1);margin-bottom:20px}
+  h2{margin-top:0;color:#166534}
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px}
+  input{width:90px;padding:8px 10px;border-radius:10px;border:1px solid #cbd5e1}
+  button{cursor:pointer;padding:14px;font-weight:600;border:none;border-radius:12px;font-size:16px;transition:0.2s;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+  button:hover{transform:translateY(-2px)}
+  .btn{background:linear-gradient(90deg,#16a34a,#22c55e);color:#fff;margin-top:12px}
+  .result{margin-top:16px;font-size:17px;font-weight:600}
+  .ok{color:#166534}
+  .bad{color:#b91c1c}
+  .warn{color:#b45309}
+</style>
+</head>
+<body>
+  <header>
+    <h1>Investigación Operativa</h1>
+  </header>
+  <main>
+    <div class="card">
+      <h2>📖 Instrucciones</h2>
+      <p>Tienes <strong>10 recursos</strong> en total para repartir entre dos actividades:</p>
+      <ul>
+        <li><strong>Actividad A</strong>: gana 3 puntos por cada unidad.</li>
+        <li><strong>Actividad B</strong>: gana 5 puntos por cada unidad.</li>
+      </ul>
+      <p>Restricciones:</p>
+      <ul>
+        <li>Máximo 7 unidades en A.</li>
+        <li>Máximo 6 unidades en B.</li>
+      </ul>
+      <p>Introduce cuántas unidades asignas a cada actividad y pulsa calcular.</p>
+    </div>
+
+    <div class="card">
+      <h2>⚙️ Tu asignación</h2>
+      <div class="row">
+        <label>A: <input type="number" id="aUnits" min="0" max="10" value="0"></label>
+        <label>B: <input type="number" id="bUnits" min="0" max="10" value="0"></label>
+      </div>
+      <button class="btn" onclick="calcular()">Calcular</button>
+      <div id="outcome" class="result"></div>
+    </div>
+  </main>
+
+  <script>
+    function calcular(){
+      const a = parseInt(document.getElementById('aUnits').value)||0;
+      const b = parseInt(document.getElementById('bUnits').value)||0;
+      const total = a+b;
+      let msg="";
+
+      // calcular óptimo
+      let mejor = 0;
+      for(let i=0;i<=7;i++){
+        for(let j=0;j<=6;j++){
+          if(i+j<=10){
+            let puntos = i*3 + j*5;
+            if(puntos>mejor) mejor=puntos;
+          }
+        }
+      }
+
+      if(total>10){
+        msg = "❌ Usaste más de 10 recursos. No es válido.";
+        document.getElementById('outcome').className = 'result bad';
+      } else if(a>7){
+        msg = "❌ A supera el máximo de 7.";
+        document.getElementById('outcome').className = 'result bad';
+      } else if(b>6){
+        msg = "❌ B supera el máximo de 6.";
+        document.getElementById('outcome').className = 'result bad';
+      } else {
+        const puntos = a*3 + b*5;
+        if(puntos === mejor){
+          msg = `✅ Tu asignación es óptima. Ganancia = ${puntos} puntos (máximo posible).`;
+          document.getElementById('outcome').className = 'result ok';
+        } else {
+          msg = `⚠️ Válido. Ganancia = ${puntos} puntos. Pero podrías haber llegado a ${mejor} con otra asignación.`;
+          document.getElementById('outcome').className = 'result warn';
+        }
+      }
+      document.getElementById('outcome').textContent = msg;
+    }
+  </script>
+</body>
+</html>
